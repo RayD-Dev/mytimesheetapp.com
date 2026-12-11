@@ -1,6 +1,6 @@
 // FR-11: hours read `8h 10m (8.17)`. The server keeps exact whole minutes; rounding is display only.
 
-export const TOTALS_NOTE =
+export const totalsNote =
   'Totals are calculated from exact times and may differ slightly from the sum of the rounded daily figures.'
 
 function assertWholeMinutes(minutes: number): void {

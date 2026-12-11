@@ -29,7 +29,7 @@ describe('day validation (shared fixture cases, FR-09)', () => {
 })
 
 describe('shift warnings (shared fixture cases, FR-27)', () => {
-  it.each(cases.warnings)('$description', ({ start, finish, breakMinutes, workedMinutes, warnings, message }) => {
+  it.each(cases.warnings)('$description', ({ start, finish, breakMinutes, workedMinutes, warnings }) => {
     const result = validateDay(
       { date: '2026-10-08', start, breakMinutes, finish },
       '2026-10-15',
@@ -37,7 +37,11 @@ describe('shift warnings (shared fixture cases, FR-27)', () => {
     expect(result.errors).toEqual([])
     expect(result.workedMinutes).toBe(workedMinutes)
     expect(result.warnings).toEqual(warnings)
-    expect(result.warnings.length === 0 ? null : warningMessage(workedMinutes)).toBe(message)
+  })
+
+  const casesWithMessage = cases.warnings.filter(({ message }) => message !== null)
+  it.each(casesWithMessage)('words the warning: $description', ({ workedMinutes, message }) => {
+    expect(warningMessage(workedMinutes)).toBe(message)
   })
 
   it('never blocks: a warned day has no errors', () => {

@@ -1,12 +1,12 @@
 // The API sends 24-hour `HH:mm`; people see a 12-hour clock with AM/PM (FR-11).
 
-const CLOCK_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/
+const clockPattern = /^([01]\d|2[0-3]):([0-5]\d)$/
 
 /** Minutes since midnight, or null when the text is not a valid `HH:mm`. */
 export function parseClock(value: string): number | null {
-  const match = CLOCK_PATTERN.exec(value)
-  if (!match) return null
-  return Number(match[1]) * 60 + Number(match[2])
+  const hoursAndMinutes = clockPattern.exec(value)
+  if (!hoursAndMinutes) return null
+  return Number(hoursAndMinutes[1]) * 60 + Number(hoursAndMinutes[2])
 }
 
 /** `13:05` becomes `1:05 PM`. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import cases from '../../../../contract/fixtures/hours-cases.json'
-import { TOTALS_NOTE, formatDecimalHours, formatDuration, formatHours } from './hours'
+import { totalsNote, formatDecimalHours, formatDuration, formatHours } from './hours'
 
 describe('hours formatting (shared fixture cases, FR-11)', () => {
   it.each(cases.formatting)('$description', ({ minutes, duration, decimal, display }) => {
@@ -14,7 +14,7 @@ describe('hours formatting (shared fixture cases, FR-11)', () => {
   })
 
   it('states the totals note from the screen spec', () => {
-    expect(TOTALS_NOTE).toBe(
+    expect(totalsNote).toBe(
       'Totals are calculated from exact times and may differ slightly from the sum of the rounded daily figures.',
     )
   })
