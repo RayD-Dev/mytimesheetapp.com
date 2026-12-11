@@ -2,6 +2,10 @@
 
 For anyone, or any tool, that edits this repository.
 
+## All code
+
+Before adding or changing code, read [`CODING.md`](CODING.md). It sets the priorities, how names, grouping and spacing make code readable from the code alone, and when to comment. Stack rules below and in the back-end plan win where they are more specific.
+
 ## Front end (`web/`)
 
 Before adding or changing a `.vue` file or a stylesheet, read [`web/STYLING.md`](web/STYLING.md). It sets how components are styled, how design tokens are used and where global CSS lives. If a change would break one of its rules, say so in the pull request instead of working around it.
