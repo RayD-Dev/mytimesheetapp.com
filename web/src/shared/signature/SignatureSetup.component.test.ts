@@ -32,6 +32,7 @@ vi.mock('signature_pad', () => ({ default: pads.FakePad }))
 const padState = pads.padState
 const drawnPngBase64 = 'iVBORw0KGgoAAAANSUhEUg'
 const typedPngBase64 = 'iVBORw0KGgoTYPED'
+
 let elementWidth = 400
 let wrapper: VueWrapper | undefined
 
@@ -189,6 +190,23 @@ it('does not emit a typed image that is not a PNG', async () => {
   await flushPromises()
   expect(signatureSetup.emitted('done')).toBeUndefined()
   expect(signatureSetup.emitted('invalid')).toHaveLength(1)
+  expect(button(signatureSetup, 'Use this signature').attributes('disabled')).toBeUndefined()
+})
+
+it('disables the button while the typed image renders, so a second click cannot submit twice', async () => {
+  let finishFontLoad = () => {}
+  const fontLoad = new Promise<FontFace[]>((resolve) => { finishFontLoad = () => resolve([]) })
+  vi.mocked(document.fonts.load).mockReturnValueOnce(fontLoad)
+  const signatureSetup = mountSignatureSetup()
+
+  await button(signatureSetup, 'Use this signature').trigger('click')
+  expect(button(signatureSetup, 'Use this signature').attributes('disabled')).toBeDefined()
+  await button(signatureSetup, 'Use this signature').trigger('click')
+
+  finishFontLoad()
+  await flushPromises()
+  expect(signatureSetup.emitted('done')).toHaveLength(1)
+  expect(button(signatureSetup, 'Use this signature').attributes('disabled')).toBeUndefined()
 })
 
 it('gives switching to Draw it a blank pad each time', async () => {

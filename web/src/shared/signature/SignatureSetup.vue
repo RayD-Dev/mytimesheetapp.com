@@ -8,13 +8,16 @@ import SignatureText from './SignatureText.vue'
 import { defaultStyle, maxTypedTextLength, signatureStyles, type SignatureStyle, type SignatureValue } from './types'
 
 const props = defineProps<{ name: string; actionLabel?: string; cancellable?: boolean; initialStyle?: SignatureStyle }>()
-const emit = defineEmits<{ done: [signature: SignatureValue]; cancel: []; invalid: [] }>()
+const emitEvent = defineEmits<{ done: [signature: SignatureValue]; cancel: []; invalid: [] }>()
 
 const mode = ref<'type' | 'draw'>('type')
 const typedText = ref(props.name)
 const selectedStyle = ref<SignatureStyle>(props.initialStyle ?? defaultStyle)
 const typedNameError = ref('')
 const drawingError = ref('')
+
+// The submit button is disabled while the typed image renders, so a second click cannot submit twice.
+const isRenderingTypedImage = ref(false)
 
 const nameInput = ref<{ inputRef: HTMLInputElement | null }>()
 const drawingCanvas = ref<HTMLCanvasElement>()
@@ -37,6 +40,7 @@ watch(drawingCanvas, (canvas, _previousCanvas, onCleanup) => {
   if (!canvas) return
   hasDrawing.value = false
   matchCanvasPixelsToScreen(canvas)
+
   const pad = new SignaturePad(canvas, { minWidth: strokeWidth, maxWidth: strokeWidth, dotSize: strokeWidth, penColor: '#000' })
   pad.addEventListener('beginStroke', () => { drawingError.value = '' })
   pad.addEventListener('endStroke', () => { hasDrawing.value = !pad.isEmpty() })
@@ -52,39 +56,50 @@ function clearDrawing() {
 const focusNameInput = () => nameInput.value?.inputRef?.focus()
 const focusDrawingCanvas = () => drawingCanvas.value?.focus()
 
-async function reportInvalid(focusInvalidField: () => void) {
-  emit('invalid')
-  await nextTick()
-  focusInvalidField()
-}
-
 async function submitTyped() {
   const name = typedText.value.trim()
   if (!name) {
     typedNameError.value = 'Type your name as you sign it.'
-    return reportInvalid(focusNameInput)
+        emitEvent('invalid')
+    await nextTick()
+    focusNameInput()
+    return;
   }
+
   const fontFamily = signatureStyles.find((option) => option.style === selectedStyle.value)?.family ?? ''
-  const image = await renderTypedNameAsPngBase64(name, fontFamily)
+  isRenderingTypedImage.value = true
+  const image = await renderTypedNameAsPngBase64(name, fontFamily).finally(() => { isRenderingTypedImage.value = false })
   if (!image) {
     typedNameError.value = 'Your signature could not be made. Try again.'
-    return reportInvalid(focusNameInput)
+    emitEvent('invalid')
+    await nextTick()
+    focusNameInput()
+    return;
   }
-  emit('done', { kind: 'typed', image, text: name, style: selectedStyle.value })
+
+  emitEvent('done', { kind: 'typed', image, text: name, style: selectedStyle.value })
 }
 
-function submitDrawn() {
+async function submitDrawn() {
   if (!signaturePad || signaturePad.isEmpty()) {
     drawingError.value = 'Draw your signature in the box.'
-    return reportInvalid(focusDrawingCanvas)
+        emitEvent('invalid')
+    await nextTick()
+    focusDrawingCanvas()
+    return;
   }
+
   // The pad is third-party code: check what it gives back before it leaves this component.
   const image = pngBase64FromDataUrl(signaturePad.toDataURL('image/png'))
   if (!image) {
     drawingError.value = 'Your drawing is too large to save. Clear it and draw again.'
-    return reportInvalid(focusDrawingCanvas)
+    emitEvent('invalid')
+    await nextTick()
+    focusDrawingCanvas()
+    return;
   }
-  emit('done', { kind: 'drawn', image })
+
+  emitEvent('done', { kind: 'drawn', image })
 }
 
 const styleBorderClasses = (style: SignatureStyle) =>
@@ -208,6 +223,7 @@ const submit = () => (mode.value === 'type' ? submitTyped() : submitDrawn())
         variant="outline"
         size="xl"
         class="h-11 justify-center md:h-9"
+        :disabled="isRenderingTypedImage"
         @click="submit"
       >
         {{ actionLabel ?? 'Use this signature' }}
@@ -218,7 +234,7 @@ const submit = () => (mode.value === 'type' ? submitTyped() : submitDrawn())
         variant="ghost"
         size="xl"
         class="h-11 justify-center md:h-9"
-        @click="emit('cancel')"
+        @click="emitEvent('cancel')"
       >
         Cancel
       </UButton>
