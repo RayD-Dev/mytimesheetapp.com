@@ -15,5 +15,5 @@ export const signatureStyles: ReadonlyArray<{ style: SignatureStyle; label: stri
 export const defaultStyle: SignatureStyle = 1
 
 // Contract: SignatureImage and typed text lengths.
-export const maxImageLength = 300_000
-export const maxTextLength = 100
+export const maxImageBase64Length = 300_000
+export const maxTypedTextLength = 100

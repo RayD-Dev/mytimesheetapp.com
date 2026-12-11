@@ -2,33 +2,36 @@
 // A typed signature on one line; the text shrinks (32px down to 20px) until it fits.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import './fonts.css'
-import { fitFontSize, maxFontSize } from './fit'
-import { measureText } from './image'
+import { largestFontSize, largestFontSizeThatFits } from './fontSize'
+import { measureTextWidth } from './image'
 
 const props = defineProps<{ text: string; family: string }>()
 
-const line = ref<HTMLElement>()
-const available = ref(0)
-let observer: ResizeObserver | undefined
+const lineElement = ref<HTMLElement>()
+const availableWidth = ref(0)
+let resizeObserver: ResizeObserver | undefined
 
-const refit = () => { available.value = line.value?.clientWidth ?? 0 }
+const readAvailableWidth = () => { availableWidth.value = lineElement.value?.clientWidth ?? 0 }
 onMounted(() => {
-  refit()
-  observer = new ResizeObserver(refit)
-  if (line.value) observer.observe(line.value)
+  readAvailableWidth()
+  resizeObserver = new ResizeObserver(readAvailableWidth)
+  if (lineElement.value) resizeObserver.observe(lineElement.value)
   // The script fonts load late and change the text width.
-  void document.fonts.ready.then(refit)
+  void document.fonts.ready.then(readAvailableWidth)
 })
-onBeforeUnmount(() => observer?.disconnect())
+onBeforeUnmount(() => resizeObserver?.disconnect())
 
-const fontSize = computed(() =>
-  available.value === 0 ? maxFontSize : fitFontSize((size) => measureText(props.text, props.family, size), available.value),
-)
+const fontSize = computed(() => {
+  const widthNotMeasuredYet = availableWidth.value === 0
+  if (widthNotMeasuredYet) return largestFontSize
+  const textWidthAt = (candidateFontSize: number) => measureTextWidth(props.text, props.family, candidateFontSize)
+  return largestFontSizeThatFits(textWidthAt, availableWidth.value)
+})
 </script>
 
 <template>
   <div
-    ref="line"
+    ref="lineElement"
     class="min-w-0"
   >
     <span

@@ -3,81 +3,94 @@
 // image, kind, text and style together (C-12); the pages call the API.
 import SignaturePad from 'signature_pad'
 import { nextTick, ref, watch } from 'vue'
-import { renderTypedPng, toSignatureImage } from './image'
+import { pngBase64FromDataUrl, renderTypedNameAsPngBase64 } from './image'
 import SignatureText from './SignatureText.vue'
-import { defaultStyle, maxTextLength, signatureStyles, type SignatureStyle, type SignatureValue } from './types'
+import { defaultStyle, maxTypedTextLength, signatureStyles, type SignatureStyle, type SignatureValue } from './types'
 
 const props = defineProps<{ name: string; actionLabel?: string; cancellable?: boolean; initialStyle?: SignatureStyle }>()
 const emit = defineEmits<{ done: [signature: SignatureValue]; cancel: []; invalid: [] }>()
 
 const mode = ref<'type' | 'draw'>('type')
-const text = ref(props.name)
-const style = ref<SignatureStyle>(props.initialStyle ?? defaultStyle)
-const typeError = ref('')
-const drawError = ref('')
+const typedText = ref(props.name)
+const selectedStyle = ref<SignatureStyle>(props.initialStyle ?? defaultStyle)
+const typedNameError = ref('')
+const drawingError = ref('')
 
 const nameInput = ref<{ inputRef: HTMLInputElement | null }>()
-const canvas = ref<HTMLCanvasElement>()
-const drawn = ref(false)
-let pad: SignaturePad | undefined
+const drawingCanvas = ref<HTMLCanvasElement>()
+const hasDrawing = ref(false)
+let signaturePad: SignaturePad | undefined
+
+// Every stroke is the same width, so min and max are equal.
+const strokeWidth = 2.5
+
+// Makes the canvas as many pixels as the screen has, so the lines are not blurry.
+function matchCanvasPixelsToScreen(canvas: HTMLCanvasElement) {
+  const pixelRatio = window.devicePixelRatio || 1
+  canvas.width = canvas.clientWidth * pixelRatio
+  canvas.height = canvas.clientHeight * pixelRatio
+  canvas.getContext('2d')?.scale(pixelRatio, pixelRatio)
+}
 
 // A new blank canvas, and a new pad on it, every time the person switches to "Draw it".
-watch(canvas, (element, _previous, onCleanup) => {
-  if (!element) return
-  drawn.value = false
-  const ratio = window.devicePixelRatio || 1
-  element.width = element.clientWidth * ratio
-  element.height = element.clientHeight * ratio
-  element.getContext('2d')?.scale(ratio, ratio)
-  // Equal min and max width gives the fixed 2.5 px stroke.
-  const newPad = new SignaturePad(element, { minWidth: 2.5, maxWidth: 2.5, dotSize: 2.5, penColor: '#000' })
-  newPad.addEventListener('beginStroke', () => { drawError.value = '' })
-  newPad.addEventListener('endStroke', () => { drawn.value = !newPad.isEmpty() })
-  pad = newPad
-  onCleanup(() => { newPad.off(); pad = undefined })
+watch(drawingCanvas, (canvas, _previousCanvas, onCleanup) => {
+  if (!canvas) return
+  hasDrawing.value = false
+  matchCanvasPixelsToScreen(canvas)
+  const pad = new SignaturePad(canvas, { minWidth: strokeWidth, maxWidth: strokeWidth, dotSize: strokeWidth, penColor: '#000' })
+  pad.addEventListener('beginStroke', () => { drawingError.value = '' })
+  pad.addEventListener('endStroke', () => { hasDrawing.value = !pad.isEmpty() })
+  signaturePad = pad
+  onCleanup(() => { pad.off(); signaturePad = undefined })
 })
 
-function clear() {
-  pad?.clear()
-  drawn.value = false
+function clearDrawing() {
+  signaturePad?.clear()
+  hasDrawing.value = false
 }
 
-async function fail(focus: () => void) {
+const focusNameInput = () => nameInput.value?.inputRef?.focus()
+const focusDrawingCanvas = () => drawingCanvas.value?.focus()
+
+async function reportInvalid(focusInvalidField: () => void) {
   emit('invalid')
   await nextTick()
-  focus()
+  focusInvalidField()
 }
 
-async function useTyped() {
-  const name = text.value.trim()
+async function submitTyped() {
+  const name = typedText.value.trim()
   if (!name) {
-    typeError.value = 'Type your name as you sign it.'
-    return fail(() => nameInput.value?.inputRef?.focus())
+    typedNameError.value = 'Type your name as you sign it.'
+    return reportInvalid(focusNameInput)
   }
-  const family = signatureStyles.find((s) => s.style === style.value)?.family ?? ''
-  const image = await renderTypedPng(name, family)
+  const fontFamily = signatureStyles.find((option) => option.style === selectedStyle.value)?.family ?? ''
+  const image = await renderTypedNameAsPngBase64(name, fontFamily)
   if (!image) {
-    typeError.value = 'Your signature could not be made. Try again.'
-    return fail(() => nameInput.value?.inputRef?.focus())
+    typedNameError.value = 'Your signature could not be made. Try again.'
+    return reportInvalid(focusNameInput)
   }
-  emit('done', { kind: 'typed', image, text: name, style: style.value })
+  emit('done', { kind: 'typed', image, text: name, style: selectedStyle.value })
 }
 
-function useDrawn() {
-  if (!pad || pad.isEmpty()) {
-    drawError.value = 'Draw your signature in the box.'
-    return fail(() => canvas.value?.focus())
+function submitDrawn() {
+  if (!signaturePad || signaturePad.isEmpty()) {
+    drawingError.value = 'Draw your signature in the box.'
+    return reportInvalid(focusDrawingCanvas)
   }
   // The pad is third-party code: check what it gives back before it leaves this component.
-  const image = toSignatureImage(pad.toDataURL('image/png'))
+  const image = pngBase64FromDataUrl(signaturePad.toDataURL('image/png'))
   if (!image) {
-    drawError.value = 'Your drawing is too large to save. Clear it and draw again.'
-    return fail(() => canvas.value?.focus())
+    drawingError.value = 'Your drawing is too large to save. Clear it and draw again.'
+    return reportInvalid(focusDrawingCanvas)
   }
   emit('done', { kind: 'drawn', image })
 }
 
-const use = () => (mode.value === 'type' ? useTyped() : useDrawn())
+const styleBorderClasses = (style: SignatureStyle) =>
+  style === selectedStyle.value ? 'border-ink bg-paper' : 'border-rule hover:border-control-border'
+
+const submit = () => (mode.value === 'type' ? submitTyped() : submitDrawn())
 </script>
 
 <template>
@@ -112,16 +125,16 @@ const use = () => (mode.value === 'type' ? useTyped() : useDrawn())
     >
       <UFormField
         label="Your name as you sign it"
-        :error="typeError"
+        :error="typedNameError"
       >
         <UInput
           ref="nameInput"
-          v-model="text"
-          :maxlength="maxTextLength"
+          v-model="typedText"
+          :maxlength="maxTypedTextLength"
           size="xl"
           class="w-full max-w-sm"
           :ui="{ base: 'h-11 md:h-9' }"
-          @update:model-value="typeError = ''"
+          @update:model-value="typedNameError = ''"
         />
       </UFormField>
       <fieldset class="mt-5 max-w-sm min-w-0">
@@ -132,10 +145,10 @@ const use = () => (mode.value === 'type' ? useTyped() : useDrawn())
           <label
             v-for="option in signatureStyles"
             :key="option.style"
-            :class="['flex min-h-14 min-w-0 cursor-pointer items-center gap-3 rounded-sm border px-3 py-1', style === option.style ? 'border-ink bg-paper' : 'border-rule hover:border-control-border']"
+            :class="['flex min-h-14 min-w-0 cursor-pointer items-center gap-3 rounded-sm border px-3 py-1', styleBorderClasses(option.style)]"
           >
             <input
-              v-model="style"
+              v-model="selectedStyle"
               type="radio"
               name="signature-style"
               :value="option.style"
@@ -143,7 +156,7 @@ const use = () => (mode.value === 'type' ? useTyped() : useDrawn())
               :aria-label="option.label"
             >
             <SignatureText
-              :text="text"
+              :text="typedText"
               :family="option.family"
               class="min-w-0 flex-1"
             />
@@ -161,29 +174,29 @@ const use = () => (mode.value === 'type' ? useTyped() : useDrawn())
       </p>
       <div class="relative mt-2">
         <canvas
-          ref="canvas"
-          :class="['block h-40 w-full touch-none border bg-sheet', drawError ? 'border-danger' : 'border-control-border']"
+          ref="drawingCanvas"
+          :class="['block h-40 w-full touch-none border bg-sheet', drawingError ? 'border-danger' : 'border-control-border']"
           aria-label="Signature drawing area"
-          :aria-invalid="drawError ? 'true' : undefined"
+          :aria-invalid="drawingError ? 'true' : undefined"
           tabindex="-1"
         />
         <span class="pointer-events-none absolute right-3 bottom-8 left-3 border-b border-rule" />
       </div>
       <p
-        v-if="drawError"
+        v-if="drawingError"
         class="mt-1 flex items-start gap-2 text-sm text-danger"
       >
         <UIcon
           name="i-lucide-circle-alert"
           class="mt-0.5 size-4 shrink-0"
-        /> {{ drawError }}
+        /> {{ drawingError }}
       </p>
       <UButton
         color="neutral"
         variant="link"
         class="-ml-2.5 h-11"
-        :disabled="!drawn"
-        @click="clear"
+        :disabled="!hasDrawing"
+        @click="clearDrawing"
       >
         Clear drawing
       </UButton>
@@ -195,7 +208,7 @@ const use = () => (mode.value === 'type' ? useTyped() : useDrawn())
         variant="outline"
         size="xl"
         class="h-11 justify-center md:h-9"
-        @click="use"
+        @click="submit"
       >
         {{ actionLabel ?? 'Use this signature' }}
       </UButton>
