@@ -14,8 +14,26 @@ describe('day validation (shared fixture cases, FR-09)', () => {
     expect(errorMessage('FINISH_MISSING')).toBe('Add a finish time')
     expect(errorMessage('FINISH_BEFORE_START')).toBe('Finish time must be after start time')
     expect(errorMessage('BREAK_TOO_LONG')).toBe('Rest break must be shorter than the shift')
+    expect(errorMessage('BREAK_NOT_WHOLE_MINUTES')).toBe('Enter the rest break in whole minutes')
     expect(errorMessage('FUTURE_DAY')).toBe("Hours can't be added for future days")
   })
+
+  // Client-only: the API never sends such a break, so these cases are not in the shared fixtures.
+  it.each([-30, 7.5, Number.NaN, Number.POSITIVE_INFINITY])(
+    'rejects a rest break of %s minutes as not whole minutes',
+    (breakMinutes) => {
+      const result = validateDay(
+        { date: '2026-10-07', start: '09:00', breakMinutes, finish: '17:00' },
+        '2026-10-15',
+      )
+
+      expect(result.errors.map(({ field, code }) => ({ field, code }))).toEqual([
+        { field: 'breakMinutes', code: 'BREAK_NOT_WHOLE_MINUTES' },
+      ])
+      expect(result.workedMinutes).toBe(0)
+      expect(result.warnings).toEqual([])
+    },
+  )
 
   it('carries the message on each error', () => {
     const { errors } = validateDay(

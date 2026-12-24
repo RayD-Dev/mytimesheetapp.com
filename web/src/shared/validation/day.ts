@@ -3,12 +3,14 @@ import { formatDuration } from '../time/hours'
 
 // FR-09 and FR-27 mirror the server for instant feedback; the server's verdict wins.
 // "Finish after start" lives only here so overnight shifts (M2) change one place.
+// BREAK_NOT_WHOLE_MINUTES is client-only: the API's Minutes type already rejects such a break.
 
 export type DayErrorCode =
   | 'START_MISSING'
   | 'FINISH_MISSING'
   | 'FINISH_BEFORE_START'
   | 'BREAK_TOO_LONG'
+  | 'BREAK_NOT_WHOLE_MINUTES'
   | 'FUTURE_DAY'
 
 export type DayField = 'date' | 'start' | 'breakMinutes' | 'finish'
@@ -39,6 +41,7 @@ const errorMessages: Record<DayErrorCode, string> = {
   FINISH_MISSING: 'Add a finish time',
   FINISH_BEFORE_START: 'Finish time must be after start time',
   BREAK_TOO_LONG: 'Rest break must be shorter than the shift',
+  BREAK_NOT_WHOLE_MINUTES: 'Enter the rest break in whole minutes',
   FUTURE_DAY: "Hours can't be added for future days",
 }
 
@@ -74,6 +77,9 @@ export function validateDay(day: DayInput, today: string): DayResult {
   if (isEmpty) return dayWithNoWorkedTime([])
 
   if (day.date > today) return dayWithNoWorkedTime([dayError('date', 'FUTURE_DAY')])
+
+  const breakIsWholeMinutes = Number.isInteger(day.breakMinutes) && day.breakMinutes >= 0
+  if (!breakIsWholeMinutes) return dayWithNoWorkedTime([dayError('breakMinutes', 'BREAK_NOT_WHOLE_MINUTES')])
 
   const startMinutes = day.start === null ? null : parseClock(day.start)
   const finishMinutes = day.finish === null ? null : parseClock(day.finish)
