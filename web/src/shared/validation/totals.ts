@@ -3,7 +3,7 @@
 
 export interface PreviewTotals {
   weekMinutes: number[]
-  fortnightMinutes: number
+  periodMinutes: number
 }
 
 export function sumMinutes(minutes: readonly number[]): number {
@@ -13,5 +13,5 @@ export function sumMinutes(minutes: readonly number[]): number {
 /** Each inner list holds one week's days, in order. */
 export function previewTotals(weeks: readonly (readonly number[])[]): PreviewTotals {
   const weekMinutes = weeks.map(sumMinutes)
-  return { weekMinutes, fortnightMinutes: sumMinutes(weekMinutes) }
+  return { weekMinutes, periodMinutes: sumMinutes(weekMinutes) }
 }

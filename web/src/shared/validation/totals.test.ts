@@ -14,7 +14,7 @@ describe('preview totals (shared fixture cases, FR-10, FR-11)', () => {
       [490, 490, 490, 0, 0],
       [510, 0, 0, 0, 0],
     ])
-    expect(preview).toEqual({ weekMinutes: [1470, 510], fortnightMinutes: 1980 })
+    expect(preview).toEqual({ weekMinutes: [1470, 510], periodMinutes: 1980 })
   })
 
   it('takes the number of weeks from its input', () => {

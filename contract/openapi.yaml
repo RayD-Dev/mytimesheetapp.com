@@ -635,14 +635,14 @@ components:
           $ref: '#/components/schemas/Minutes'
     Totals:
       type: object
-      required: [weeks, fortnightMinutes]
+      required: [weeks, periodMinutes]
       properties:
         weeks:
           description: Worked minutes per week, in order.
           type: array
           items:
             $ref: '#/components/schemas/WeekTotal'
-        fortnightMinutes:
+        periodMinutes:
           $ref: '#/components/schemas/Minutes'
     Timesheet:
       type: object
