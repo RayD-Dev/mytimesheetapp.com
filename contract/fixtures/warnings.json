@@ -1,0 +1,73 @@
+[
+  {
+    "description": "45 minutes is under the lower limit",
+    "start": "09:00",
+    "finish": "09:45",
+    "breakMinutes": 0,
+    "workedMinutes": 45,
+    "warnings": [
+      "SHORT_SHIFT"
+    ],
+    "message": "This shift is 0h 45m. Is AM/PM correct?"
+  },
+  {
+    "description": "exactly 1h 00m warns (1 hour or less)",
+    "start": "09:00",
+    "finish": "10:00",
+    "breakMinutes": 0,
+    "workedMinutes": 60,
+    "warnings": [
+      "SHORT_SHIFT"
+    ],
+    "message": "This shift is 1h 00m. Is AM/PM correct?"
+  },
+  {
+    "description": "1h 01m does not warn",
+    "start": "09:00",
+    "finish": "10:01",
+    "breakMinutes": 0,
+    "workedMinutes": 61,
+    "warnings": [],
+    "message": null
+  },
+  {
+    "description": "a normal 8h 00m day",
+    "start": "09:00",
+    "finish": "17:30",
+    "breakMinutes": 30,
+    "workedMinutes": 480,
+    "warnings": [],
+    "message": null
+  },
+  {
+    "description": "exactly 12h 00m does not warn (more than 12 hours)",
+    "start": "07:00",
+    "finish": "19:00",
+    "breakMinutes": 0,
+    "workedMinutes": 720,
+    "warnings": [],
+    "message": null
+  },
+  {
+    "description": "12h 01m warns",
+    "start": "07:00",
+    "finish": "19:01",
+    "breakMinutes": 0,
+    "workedMinutes": 721,
+    "warnings": [
+      "LONG_SHIFT"
+    ],
+    "message": "This shift is 12h 01m. Is AM/PM correct?"
+  },
+  {
+    "description": "12h 30m after a 30 minute break warns",
+    "start": "07:30",
+    "finish": "20:30",
+    "breakMinutes": 30,
+    "workedMinutes": 750,
+    "warnings": [
+      "LONG_SHIFT"
+    ],
+    "message": "This shift is 12h 30m. Is AM/PM correct?"
+  }
+]

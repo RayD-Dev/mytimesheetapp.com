@@ -44,7 +44,7 @@ Error bodies carry a stable `code` and are one closed union discriminated by it,
 - Every write (`PUT`, `POST`, `DELETE`) carries the CSRF header, declared once as a second security scheme (`csrfHeader`) rather than a parameter, so only `client.ts` adds it. The mock refuses a write without it with 403, as the real API does (AC-29).
 - `/api/**` never redirects. An invalid or expired session returns 401 before any CSRF check, so a lapsed session never shows as a 403. Every endpoint except the two `navigation` ones declares its 401 and a `default` error response. Mock and real API return the same body (AC-22).
 - All `date-time` values are UTC with a `Z` suffix. The idle warning counts down against `serverNow`, not the browser clock.
-- Shared hours cases live in `contract/fixtures/hours-cases.json`, which the back end also reads.
+- Shared hours cases live in `contract/fixtures/`, which the back end also reads.
 
 If the back-end plan changes any of this, the contract changes first and every generated file is regenerated.
 
@@ -58,7 +58,7 @@ Each task is one agent's work (5 points at most). Every task's check includes th
 | 2 | Scaffold `web/`, scripts, production-build check | implementer | `web/` config, `package.json`, lint and build config | D-3 | — | Todo |
 | 3 | Generate types, client and schemas; client wrapper | implementer, main session reviews | `web/orval.config.ts`, `web/src/shared/api/` | AC-26 | 1, 2 | Todo |
 | 4 | MSW mock API with seeded states | implementer | `web/src/mocks/` | AC-22, AC-23, AC-29, AC-11, AC-26 | 3 | Todo |
-| 5 | Shared time, hours and validation modules | implementer (tests first) | `web/src/shared/time/`, `web/src/shared/validation/`, `contract/fixtures/hours-cases.json` | AC-5, AC-6, AC-7, AC-8 | 2 | Todo |
+| 5 | Shared time, hours and validation modules | implementer (tests first) | `web/src/shared/time/`, `web/src/shared/validation/`, `contract/fixtures/` | AC-5, AC-6, AC-7, AC-8 | 2 | Todo |
 | 6 | Session store, route guards, idle warning, session-ended dialog | implementer, main session reviews | `web/src/features/auth/`, `web/src/app/router.ts` | AC-1, AC-2, AC-22, AC-30 | 3, 4, **R9** (idle warning) | Todo |
 | 7 | Top bar, not found, no access, loading and failed states | implementer | `web/src/features/shell/`, `web/src/shared/ui/state/` | AC-2, AC-23 | 2 | Todo |
 | 8 | Save queue (plain module) | implementer (tests first), main session reviews | `web/src/features/timesheet/save-queue/` | AC-9, AC-10, AC-11, AC-27 | 3 | Todo |
@@ -134,7 +134,7 @@ Rules in `.claude/skills/ui-e2e/references/engineering-practices.md`; `standards
 ### Task 5: Shared time, hours and validation modules
 
 - **Read first:** `docs/notion/fe-design.md` section 9; `docs/notion/be-design.md` section 3.3; brief AC-5 to AC-8, FR-11.
-- **Do:** `web/src/shared/time/` (12-hour times, `{h}h {mm}m`, decimals half-up to 2 places in integer arithmetic `(minutes * 100 + 30) div 60`, the totals note, date formatters used on every screen) and `web/src/shared/validation/` (FR-09 rules, FR-27 rule, worked-minutes preview for a day, week and fortnight preview totals). Shared cases in `contract/fixtures/hours-cases.json`: 0h 45m, 8h 00m, 8h 10m (8.17), 76h 30m, three days of 8h 10m = 24h 30m (24.50), warnings at 1h 00m and 12h 30m, and the FR-09 failures.
+- **Do:** `web/src/shared/time/` (12-hour times, `{h}h {mm}m`, decimals half-up to 2 places in integer arithmetic `(minutes * 100 + 30) div 60`, the totals note, date formatters used on every screen) and `web/src/shared/validation/` (FR-09 rules, FR-27 rule, worked-minutes preview for a day, week and fortnight preview totals). Shared cases in `contract/fixtures/`: 0h 45m, 8h 00m, 8h 10m (8.17), 76h 30m, three days of 8h 10m = 24h 30m (24.50), warnings at 1h 00m and 12h 30m, and the FR-09 failures.
 - **Tests first:** the fixture file and its test runner come before any implementation; the tests read the same JSON the back end will.
 - **Check:** `pnpm -C web typecheck && pnpm -C web lint && pnpm -C web test`
 - **Done when:** every fixture case passes; no floating point in the rounding path; no Vue import.
@@ -324,5 +324,5 @@ Manual, recorded at close-out: the iPhone time-input check (AC-28, done 03/11/20
 ## Notes for the back-end plan
 
 - The contract in `contract/openapi.yaml` is the source; the back-end plan adds oasdiff and checks the generated spec against the committed one (C-5).
-- `contract/fixtures/hours-cases.json` is shared with the back end (task 5).
+- `contract/fixtures/` is shared with the back end (task 5).
 - BE-09 (cookie session, CSRF, session endpoints, `returnTo` check) and BE-10 (breached-password check) are the back-end tickets this front end depends on.

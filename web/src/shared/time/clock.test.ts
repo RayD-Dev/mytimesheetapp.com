@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import cases from '../../../../contract/fixtures/hours-cases.json'
+import clockCases from '../../../../contract/fixtures/clock.json'
 import { formatClock, parseClock } from './clock'
 
 describe('12-hour clock (FR-11)', () => {
-  it.each(cases.clock)('$description', ({ time, display }) => {
+  it.each(clockCases)('$description', ({ time, display }) => {
     expect(formatClock(time)).toBe(display)
   })
 

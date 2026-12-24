@@ -1,0 +1,34 @@
+[
+  {
+    "description": "three days of 8h 10m: each shows 8.17 but the week is 24h 30m (24.50)",
+    "dayMinutes": [
+      490,
+      490,
+      490
+    ],
+    "totalMinutes": 1470,
+    "display": "24h 30m (24.50)"
+  },
+  {
+    "description": "nine days of 8h 30m make 76h 30m",
+    "dayMinutes": [
+      510,
+      510,
+      510,
+      510,
+      510,
+      510,
+      510,
+      510,
+      510
+    ],
+    "totalMinutes": 4590,
+    "display": "76h 30m (76.50)"
+  },
+  {
+    "description": "no days",
+    "dayMinutes": [],
+    "totalMinutes": 0,
+    "display": "0h 00m (0.00)"
+  }
+]

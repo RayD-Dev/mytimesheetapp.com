@@ -1,0 +1,202 @@
+[
+  {
+    "description": "an untouched day is valid and empty",
+    "today": "2026-10-15",
+    "day": {
+      "date": "2026-10-08",
+      "start": null,
+      "breakMinutes": 0,
+      "finish": null
+    },
+    "errors": [],
+    "workedMinutes": 0
+  },
+  {
+    "description": "a complete day",
+    "today": "2026-10-15",
+    "day": {
+      "date": "2026-10-08",
+      "start": "07:30",
+      "breakMinutes": 30,
+      "finish": "16:30"
+    },
+    "errors": [],
+    "workedMinutes": 510
+  },
+  {
+    "description": "start with no finish",
+    "today": "2026-10-15",
+    "day": {
+      "date": "2026-10-07",
+      "start": "07:30",
+      "breakMinutes": 0,
+      "finish": null
+    },
+    "errors": [
+      {
+        "field": "finish",
+        "code": "FINISH_MISSING"
+      }
+    ],
+    "workedMinutes": 0
+  },
+  {
+    "description": "finish with no start",
+    "today": "2026-10-15",
+    "day": {
+      "date": "2026-10-07",
+      "start": null,
+      "breakMinutes": 0,
+      "finish": "16:30"
+    },
+    "errors": [
+      {
+        "field": "start",
+        "code": "START_MISSING"
+      }
+    ],
+    "workedMinutes": 0
+  },
+  {
+    "description": "a break with no times needs both times",
+    "today": "2026-10-15",
+    "day": {
+      "date": "2026-10-07",
+      "start": null,
+      "breakMinutes": 30,
+      "finish": null
+    },
+    "errors": [
+      {
+        "field": "start",
+        "code": "START_MISSING"
+      },
+      {
+        "field": "finish",
+        "code": "FINISH_MISSING"
+      }
+    ],
+    "workedMinutes": 0
+  },
+  {
+    "description": "finish before start",
+    "today": "2026-10-15",
+    "day": {
+      "date": "2026-10-13",
+      "start": "16:30",
+      "breakMinutes": 0,
+      "finish": "07:30"
+    },
+    "errors": [
+      {
+        "field": "finish",
+        "code": "FINISH_BEFORE_START"
+      }
+    ],
+    "workedMinutes": 0
+  },
+  {
+    "description": "finish equal to start is not after it",
+    "today": "2026-10-15",
+    "day": {
+      "date": "2026-10-13",
+      "start": "09:00",
+      "breakMinutes": 0,
+      "finish": "09:00"
+    },
+    "errors": [
+      {
+        "field": "finish",
+        "code": "FINISH_BEFORE_START"
+      }
+    ],
+    "workedMinutes": 0
+  },
+  {
+    "description": "break as long as the shift",
+    "today": "2026-10-15",
+    "day": {
+      "date": "2026-10-13",
+      "start": "09:00",
+      "breakMinutes": 60,
+      "finish": "10:00"
+    },
+    "errors": [
+      {
+        "field": "breakMinutes",
+        "code": "BREAK_TOO_LONG"
+      }
+    ],
+    "workedMinutes": 0
+  },
+  {
+    "description": "break longer than the shift",
+    "today": "2026-10-15",
+    "day": {
+      "date": "2026-10-13",
+      "start": "09:00",
+      "breakMinutes": 90,
+      "finish": "10:00"
+    },
+    "errors": [
+      {
+        "field": "breakMinutes",
+        "code": "BREAK_TOO_LONG"
+      }
+    ],
+    "workedMinutes": 0
+  },
+  {
+    "description": "a break one minute shorter than the shift is valid",
+    "today": "2026-10-15",
+    "day": {
+      "date": "2026-10-13",
+      "start": "09:00",
+      "breakMinutes": 59,
+      "finish": "10:00"
+    },
+    "errors": [],
+    "workedMinutes": 1
+  },
+  {
+    "description": "today can be filled in",
+    "today": "2026-10-15",
+    "day": {
+      "date": "2026-10-15",
+      "start": "07:30",
+      "breakMinutes": 0,
+      "finish": "08:30"
+    },
+    "errors": [],
+    "workedMinutes": 60
+  },
+  {
+    "description": "a future day with hours is refused",
+    "today": "2026-10-15",
+    "day": {
+      "date": "2026-10-16",
+      "start": "07:30",
+      "breakMinutes": 0,
+      "finish": "16:30"
+    },
+    "errors": [
+      {
+        "field": "date",
+        "code": "FUTURE_DAY"
+      }
+    ],
+    "workedMinutes": 0
+  },
+  {
+    "description": "a future day left empty is valid",
+    "today": "2026-10-15",
+    "day": {
+      "date": "2026-10-16",
+      "start": null,
+      "breakMinutes": 0,
+      "finish": null
+    },
+    "errors": [],
+    "workedMinutes": 0
+  }
+]

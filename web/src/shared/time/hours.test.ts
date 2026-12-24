@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import cases from '../../../../contract/fixtures/hours-cases.json'
+import formattingCases from '../../../../contract/fixtures/formatting.json'
 import { totalsNote, formatDecimalHours, formatDuration, formatHours } from './hours'
 
 describe('hours formatting (shared fixture cases, FR-11)', () => {
-  it.each(cases.formatting)('$description', ({ minutes, duration, decimal, display }) => {
+  it.each(formattingCases)('$description', ({ minutes, duration, decimal, display }) => {
     expect(formatDuration(minutes)).toBe(duration)
     expect(formatDecimalHours(minutes)).toBe(decimal)
     expect(formatHours(minutes)).toBe(display)

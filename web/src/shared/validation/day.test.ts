@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import cases from '../../../../contract/fixtures/hours-cases.json'
+import dayValidationCases from '../../../../contract/fixtures/day-validation.json'
+import warningCases from '../../../../contract/fixtures/warnings.json'
 import { errorMessage, validateDay, warningMessage } from './day'
 
 describe('day validation (shared fixture cases, FR-09)', () => {
-  it.each(cases.dayValidation)('$description', ({ day, today, errors, workedMinutes }) => {
+  it.each(dayValidationCases)('$description', ({ day, today, errors, workedMinutes }) => {
     const result = validateDay(day, today)
     expect(result.errors.map(({ field, code }) => ({ field, code }))).toEqual(errors)
     expect(result.workedMinutes).toBe(workedMinutes)
@@ -47,7 +48,7 @@ describe('day validation (shared fixture cases, FR-09)', () => {
 })
 
 describe('shift warnings (shared fixture cases, FR-27)', () => {
-  it.each(cases.warnings)('$description', ({ start, finish, breakMinutes, workedMinutes, warnings }) => {
+  it.each(warningCases)('$description', ({ start, finish, breakMinutes, workedMinutes, warnings }) => {
     const result = validateDay(
       { date: '2026-10-08', start, breakMinutes, finish },
       '2026-10-15',
@@ -57,8 +58,8 @@ describe('shift warnings (shared fixture cases, FR-27)', () => {
     expect(result.warnings).toEqual(warnings)
   })
 
-  const casesWithMessage = cases.warnings.filter(({ message }) => message !== null)
-  it.each(casesWithMessage)('words the warning: $description', ({ workedMinutes, message }) => {
+  const warningCasesWithMessage = warningCases.filter(({ message }) => message !== null)
+  it.each(warningCasesWithMessage)('words the warning: $description', ({ workedMinutes, message }) => {
     expect(warningMessage(workedMinutes)).toBe(message)
   })
 
