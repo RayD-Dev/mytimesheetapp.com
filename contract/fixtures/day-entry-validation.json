@@ -1,0 +1,202 @@
+[
+  {
+    "description": "an empty day is valid: nothing entered",
+    "today": "2026-10-15",
+    "day": {
+      "date": "2026-10-08",
+      "start": null,
+      "breakMinutes": 0,
+      "finish": null
+    },
+    "errors": [],
+    "workedMinutes": 0
+  },
+  {
+    "description": "worked time is finish less start less break: a full day",
+    "today": "2026-10-15",
+    "day": {
+      "date": "2026-10-08",
+      "start": "07:30",
+      "breakMinutes": 30,
+      "finish": "16:30"
+    },
+    "errors": [],
+    "workedMinutes": 510
+  },
+  {
+    "description": "a filled-in day needs both times: finish missing",
+    "today": "2026-10-15",
+    "day": {
+      "date": "2026-10-07",
+      "start": "07:30",
+      "breakMinutes": 0,
+      "finish": null
+    },
+    "errors": [
+      {
+        "field": "finish",
+        "code": "FINISH_MISSING"
+      }
+    ],
+    "workedMinutes": 0
+  },
+  {
+    "description": "a filled-in day needs both times: start missing",
+    "today": "2026-10-15",
+    "day": {
+      "date": "2026-10-07",
+      "start": null,
+      "breakMinutes": 0,
+      "finish": "16:30"
+    },
+    "errors": [
+      {
+        "field": "start",
+        "code": "START_MISSING"
+      }
+    ],
+    "workedMinutes": 0
+  },
+  {
+    "description": "a filled-in day needs both times: only a break entered",
+    "today": "2026-10-15",
+    "day": {
+      "date": "2026-10-07",
+      "start": null,
+      "breakMinutes": 30,
+      "finish": null
+    },
+    "errors": [
+      {
+        "field": "start",
+        "code": "START_MISSING"
+      },
+      {
+        "field": "finish",
+        "code": "FINISH_MISSING"
+      }
+    ],
+    "workedMinutes": 0
+  },
+  {
+    "description": "finish must be after start: finish earlier than start",
+    "today": "2026-10-15",
+    "day": {
+      "date": "2026-10-13",
+      "start": "16:30",
+      "breakMinutes": 0,
+      "finish": "07:30"
+    },
+    "errors": [
+      {
+        "field": "finish",
+        "code": "FINISH_BEFORE_START"
+      }
+    ],
+    "workedMinutes": 0
+  },
+  {
+    "description": "finish must be after start: finish equal to start",
+    "today": "2026-10-15",
+    "day": {
+      "date": "2026-10-13",
+      "start": "09:00",
+      "breakMinutes": 0,
+      "finish": "09:00"
+    },
+    "errors": [
+      {
+        "field": "finish",
+        "code": "FINISH_BEFORE_START"
+      }
+    ],
+    "workedMinutes": 0
+  },
+  {
+    "description": "break must be shorter than the shift: equal length",
+    "today": "2026-10-15",
+    "day": {
+      "date": "2026-10-13",
+      "start": "09:00",
+      "breakMinutes": 60,
+      "finish": "10:00"
+    },
+    "errors": [
+      {
+        "field": "breakMinutes",
+        "code": "BREAK_TOO_LONG"
+      }
+    ],
+    "workedMinutes": 0
+  },
+  {
+    "description": "break must be shorter than the shift: longer than the shift",
+    "today": "2026-10-15",
+    "day": {
+      "date": "2026-10-13",
+      "start": "09:00",
+      "breakMinutes": 90,
+      "finish": "10:00"
+    },
+    "errors": [
+      {
+        "field": "breakMinutes",
+        "code": "BREAK_TOO_LONG"
+      }
+    ],
+    "workedMinutes": 0
+  },
+  {
+    "description": "break must be shorter than the shift: 1 minute shorter is allowed",
+    "today": "2026-10-15",
+    "day": {
+      "date": "2026-10-13",
+      "start": "09:00",
+      "breakMinutes": 59,
+      "finish": "10:00"
+    },
+    "errors": [],
+    "workedMinutes": 1
+  },
+  {
+    "description": "future days can't be filled in: today is allowed",
+    "today": "2026-10-15",
+    "day": {
+      "date": "2026-10-15",
+      "start": "07:30",
+      "breakMinutes": 0,
+      "finish": "08:30"
+    },
+    "errors": [],
+    "workedMinutes": 60
+  },
+  {
+    "description": "future days can't be filled in: tomorrow with hours is refused",
+    "today": "2026-10-15",
+    "day": {
+      "date": "2026-10-16",
+      "start": "07:30",
+      "breakMinutes": 0,
+      "finish": "16:30"
+    },
+    "errors": [
+      {
+        "field": "date",
+        "code": "FUTURE_DAY"
+      }
+    ],
+    "workedMinutes": 0
+  },
+  {
+    "description": "an empty day is valid: a future day",
+    "today": "2026-10-15",
+    "day": {
+      "date": "2026-10-16",
+      "start": null,
+      "breakMinutes": 0,
+      "finish": null
+    },
+    "errors": [],
+    "workedMinutes": 0
+  }
+]
