@@ -1,6 +1,6 @@
 [
   {
-    "description": "three days of 8h 10m: each shows 8.17 but the week is 24h 30m (24.50)",
+    "description": "totals add exact minutes, not rounded figures: three days of 8.17 make 24.50",
     "dayMinutes": [
       490,
       490,
@@ -10,7 +10,7 @@
     "display": "24h 30m (24.50)"
   },
   {
-    "description": "nine days of 8h 30m make 76h 30m",
+    "description": "totals add every day: nine days of 8h 30m",
     "dayMinutes": [
       510,
       510,
@@ -26,7 +26,7 @@
     "display": "76h 30m (76.50)"
   },
   {
-    "description": "no days",
+    "description": "totals add every day: no days is zero",
     "dayMinutes": [],
     "totalMinutes": 0,
     "display": "0h 00m (0.00)"

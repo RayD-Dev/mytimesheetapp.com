@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import totalsCases from '../../../../contract/fixtures/totals.json'
+import workedTimeTotalCases from '../../../../contract/fixtures/worked-time-totals.json'
 import { formatHours } from '../time/hours'
 import { previewTotals, sumMinutes } from './totals'
 
 describe('preview totals (shared fixture cases, FR-10, FR-11)', () => {
-  it.each(totalsCases)('$description', ({ dayMinutes, totalMinutes, display }) => {
+  it.each(workedTimeTotalCases)('$description', ({ dayMinutes, totalMinutes, display }) => {
     expect(sumMinutes(dayMinutes)).toBe(totalMinutes)
     expect(formatHours(sumMinutes(dayMinutes))).toBe(display)
   })

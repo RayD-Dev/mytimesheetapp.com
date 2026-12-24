@@ -1,6 +1,6 @@
 [
   {
-    "description": "an untouched day is valid and empty",
+    "description": "an empty day is valid: nothing entered",
     "today": "2026-10-15",
     "day": {
       "date": "2026-10-08",
@@ -12,7 +12,7 @@
     "workedMinutes": 0
   },
   {
-    "description": "a complete day",
+    "description": "worked time is finish less start less break: a full day",
     "today": "2026-10-15",
     "day": {
       "date": "2026-10-08",
@@ -24,7 +24,7 @@
     "workedMinutes": 510
   },
   {
-    "description": "start with no finish",
+    "description": "a filled-in day needs both times: finish missing",
     "today": "2026-10-15",
     "day": {
       "date": "2026-10-07",
@@ -41,7 +41,7 @@
     "workedMinutes": 0
   },
   {
-    "description": "finish with no start",
+    "description": "a filled-in day needs both times: start missing",
     "today": "2026-10-15",
     "day": {
       "date": "2026-10-07",
@@ -58,7 +58,7 @@
     "workedMinutes": 0
   },
   {
-    "description": "a break with no times needs both times",
+    "description": "a filled-in day needs both times: only a break entered",
     "today": "2026-10-15",
     "day": {
       "date": "2026-10-07",
@@ -79,7 +79,7 @@
     "workedMinutes": 0
   },
   {
-    "description": "finish before start",
+    "description": "finish must be after start: finish earlier than start",
     "today": "2026-10-15",
     "day": {
       "date": "2026-10-13",
@@ -96,7 +96,7 @@
     "workedMinutes": 0
   },
   {
-    "description": "finish equal to start is not after it",
+    "description": "finish must be after start: finish equal to start",
     "today": "2026-10-15",
     "day": {
       "date": "2026-10-13",
@@ -113,7 +113,7 @@
     "workedMinutes": 0
   },
   {
-    "description": "break as long as the shift",
+    "description": "break must be shorter than the shift: equal length",
     "today": "2026-10-15",
     "day": {
       "date": "2026-10-13",
@@ -130,7 +130,7 @@
     "workedMinutes": 0
   },
   {
-    "description": "break longer than the shift",
+    "description": "break must be shorter than the shift: longer than the shift",
     "today": "2026-10-15",
     "day": {
       "date": "2026-10-13",
@@ -147,7 +147,7 @@
     "workedMinutes": 0
   },
   {
-    "description": "a break one minute shorter than the shift is valid",
+    "description": "break must be shorter than the shift: 1 minute shorter is allowed",
     "today": "2026-10-15",
     "day": {
       "date": "2026-10-13",
@@ -159,7 +159,7 @@
     "workedMinutes": 1
   },
   {
-    "description": "today can be filled in",
+    "description": "future days can't be filled in: today is allowed",
     "today": "2026-10-15",
     "day": {
       "date": "2026-10-15",
@@ -171,7 +171,7 @@
     "workedMinutes": 60
   },
   {
-    "description": "a future day with hours is refused",
+    "description": "future days can't be filled in: tomorrow with hours is refused",
     "today": "2026-10-15",
     "day": {
       "date": "2026-10-16",
@@ -188,7 +188,7 @@
     "workedMinutes": 0
   },
   {
-    "description": "a future day left empty is valid",
+    "description": "an empty day is valid: a future day",
     "today": "2026-10-15",
     "day": {
       "date": "2026-10-16",

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import dayValidationCases from '../../../../contract/fixtures/day-validation.json'
-import warningCases from '../../../../contract/fixtures/warnings.json'
+import dayEntryCases from '../../../../contract/fixtures/day-entry-validation.json'
+import shiftLengthWarningCases from '../../../../contract/fixtures/shift-length-warnings.json'
 import { errorMessage, validateDay, warningMessage } from './day'
 
 describe('day validation (shared fixture cases, FR-09)', () => {
-  it.each(dayValidationCases)('$description', ({ day, today, errors, workedMinutes }) => {
+  it.each(dayEntryCases)('$description', ({ day, today, errors, workedMinutes }) => {
     const result = validateDay(day, today)
     expect(result.errors.map(({ field, code }) => ({ field, code }))).toEqual(errors)
     expect(result.workedMinutes).toBe(workedMinutes)
@@ -48,7 +48,7 @@ describe('day validation (shared fixture cases, FR-09)', () => {
 })
 
 describe('shift warnings (shared fixture cases, FR-27)', () => {
-  it.each(warningCases)('$description', ({ start, finish, breakMinutes, workedMinutes, warnings }) => {
+  it.each(shiftLengthWarningCases)('$description', ({ start, finish, breakMinutes, workedMinutes, warnings }) => {
     const result = validateDay(
       { date: '2026-10-08', start, breakMinutes, finish },
       '2026-10-15',
@@ -58,8 +58,8 @@ describe('shift warnings (shared fixture cases, FR-27)', () => {
     expect(result.warnings).toEqual(warnings)
   })
 
-  const warningCasesWithMessage = warningCases.filter(({ message }) => message !== null)
-  it.each(warningCasesWithMessage)('words the warning: $description', ({ workedMinutes, message }) => {
+  const shiftLengthCasesWithMessage = shiftLengthWarningCases.filter(({ message }) => message !== null)
+  it.each(shiftLengthCasesWithMessage)('words the warning: $description', ({ workedMinutes, message }) => {
     expect(warningMessage(workedMinutes)).toBe(message)
   })
 

@@ -1,62 +1,62 @@
 [
   {
-    "description": "zero minutes",
+    "description": "hours and minutes always show: no time worked",
     "minutes": 0,
     "duration": "0h 00m",
     "decimal": "0.00",
     "display": "0h 00m (0.00)"
   },
   {
-    "description": "under an hour keeps 0h",
+    "description": "hours and minutes always show: under an hour",
     "minutes": 45,
     "duration": "0h 45m",
     "decimal": "0.75",
     "display": "0h 45m (0.75)"
   },
   {
-    "description": "whole hours keep two-digit minutes",
+    "description": "hours and minutes always show: whole hours",
     "minutes": 480,
     "duration": "8h 00m",
     "decimal": "8.00",
     "display": "8h 00m (8.00)"
   },
   {
-    "description": "8h 10m is 8.1666 so rounds up to 8.17",
+    "description": "decimal hours round half-up to 2 places: 8.1666 rounds up",
     "minutes": 490,
     "duration": "8h 10m",
     "decimal": "8.17",
     "display": "8h 10m (8.17)"
   },
   {
-    "description": "one minute is 0.0166 so rounds up to 0.02",
+    "description": "decimal hours round half-up to 2 places: 0.0166 rounds up",
     "minutes": 1,
     "duration": "0h 01m",
     "decimal": "0.02",
     "display": "0h 01m (0.02)"
   },
   {
-    "description": "8h 20m is 8.3333 so rounds down to 8.33",
+    "description": "decimal hours round half-up to 2 places: 8.3333 rounds down",
     "minutes": 500,
     "duration": "8h 20m",
     "decimal": "8.33",
     "display": "8h 20m (8.33)"
   },
   {
-    "description": "12h 30m",
+    "description": "decimal hours have 2 places: half an hour is .50",
     "minutes": 750,
     "duration": "12h 30m",
     "decimal": "12.50",
     "display": "12h 30m (12.50)"
   },
   {
-    "description": "fortnight total past 24 hours",
+    "description": "hours do not wrap at 24: a fortnight total",
     "minutes": 4590,
     "duration": "76h 30m",
     "decimal": "76.50",
     "display": "76h 30m (76.50)"
   },
   {
-    "description": "three digit hours",
+    "description": "hours do not wrap at 24: three digits",
     "minutes": 6000,
     "duration": "100h 00m",
     "decimal": "100.00",
